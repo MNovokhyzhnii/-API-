@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LiveSearch: TV & Movies</title>
+    <style>
+      :root {
+        --bg: #0b0f14;
+        /--panel: #111824;
+        --muted: #3b7dba;
+        --text: #eaf2fb;
+        --accent: #0f2b4a;
+        --accent-2: #3ba079;
+        --danger: #ff6b6b;
+        --radius: 16px;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Inter,
+          Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+        color: var(--text);
+        background: radial-gradient(
+            1200px 800px at 20% -10%,
+            #132033 0%,
+            transparent 60%
+          ),
+          radial-gradient(900px 700px at 100% 0%, #14283e 0%, transparent 55%),
+          var(--bg);
+        line-height: 1.55;
+      }
+      .wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 32px 16px 80px;
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .logo-badge {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        display: grid;
+        place-items: center;
+        box-shadow: var(--shadow);
+      }
+      .logo-badge span {
+        font-weight: 800;
+        color: #0b1321;
+      }
+      .title h1 {
+        margin: 0;
+        font-size: clamp(20px, 3vw, 28px);
+      }
+      .title p {
+        margin: 0.25rem 0 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .search {
+        margin-top: 18px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: var(--radius);
+        padding: 10px 14px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(6px);
+      }
+      .search input {
+        flex: 1;
+        font-size: 16px;
+        padding: 12px 12px 12px 40px;
+        background: transparent;
+        border: none;
+        outline: none;
+        color: var(--text);
+      }
+      .search input::placeholder {
+        color: #8aa0b4aa;
+      }
+      .search .icon {
+        position: absolute;
+        left: 14px;
+        opacity: 0.7;
+      }
+      .search .clear-btn {
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        font-size: 14px;
+        padding: 6px 10px;
+        border-radius: 10px;
+      }
+      .search .clear-btn:hover {
+        color: var(--text);
+      }
+
+      .status {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 14px 4px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .status .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--muted);
+      }
+
+      .grid {
+        margin-top: 12px;
+        display: grid;
+        gap: 16px;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      }
+
+      .card {
+        background: linear-gradient(180deg, #101929, #0f1623);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: var(--radius);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        min-height: 360px;
+        box-shadow: var(--shadow);
+      }
+      .poster {
+        aspect-ratio: 16/9;
+        background: #0a1220;
+        display: grid;
+        place-items: center;
+      }
+      .poster img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .poster .ph {
+        opacity: 0.6;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .content {
+        padding: 12px 14px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .badge {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        font-size: 12px;
+        color: #c9d6e2;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 4px 8px;
+        border-radius: 999px;
+      }
+      .name {
+        font-weight: 700;
+        font-size: 16px;
+        margin: 4px 0;
+      }
+      .meta {
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .desc {
+        font-size: 14px;
+        color: #cfe3f8b8;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        min-height: 3.2em;
+      }
+      .actions {
+        margin-top: auto;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        appearance: none;
+        border: none;
+        background: rgba(77, 163, 255, 0.12);
+        color: var(--accent);
+        padding: 8px 10px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: 14px;
+      }
+      .btn:hover {
+        background: rgba(77, 163, 255, 0.2);
+      }
+      .btn.link {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      .empty,
+      .error {
+        margin: 24px 0;
+        padding: 18px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: var(--muted);
+      }
+      .error {
+        border-color: #ff6b6b44;
+        color: #ffc7c7;
+      }
+
+      .loader {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 3px solid rgba(255, 255, 255, 0.15);
+        border-top-color: var(--accent);
+        animation: spin 1s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @media (max-width: 520px) {
+        .actions .btn {
+          flex: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="header" role="banner">
+        <div class="logo">
+          <div class="logo-badge" aria-hidden="true"><span>LS</span></div>
+          <div class="title">
+            <h1>LiveSearch: серіали та фільми</h1>
+            <p>
+              Почни друкувати — результати з'являться автоматично. Дані з
+              <strong>TVMaze API</strong> (без ключа).
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <!-- Пошук -->
+      <div class="search" role="search">
+        <svg
+          class="icon"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <path
+            d="M21 21l-4.35-4.35"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+          <circle
+            cx="10.5"
+            cy="10.5"
+            r="6.5"
+            stroke="currentColor"
+            stroke-width="2"
+          />
+        </svg>
+        <input
+          id="query"
+          type="search"
+          placeholder="Шукай, наприклад: Sherlock, Friends, Star Wars…"
+          aria-label="Поле пошуку"
+          autocomplete="off"
+        />
+        <button id="clearBtn" class="clear-btn" aria-label="Очистити пошук">
+          Очистити
+        </button>
+      </div>
+
+      <!-- Статус і підказки -->
+      <div id="status" class="status" aria-live="polite"></div>
+
+      <!-- Контейнер карток -->
+      <section
+        id="results"
+        class="grid"
+        aria-live="polite"
+        aria-busy="false"
+      ></section>
+
+      <div id="feedback" class="empty" hidden>
+        Введіть запит, щоб побачити результати. Спробуйте щось на кшталт
+        <em>Breaking Bad</em> або <em>Interstellar</em>.
+      </div>
+      <div id="errorBox" class="error" hidden></div>
+    </div>
+
+    <script>
+      // ============== НАЛАШТУВАННЯ ==============
+      const API = {
+        // TVMaze не потребує ключа
+        url: (q) =>
+          `https://api.tvmaze.com/search/shows?q=${encodeURIComponent(q)}`,
+
+        // --- Якщо хочеш OMDb (потрібен ключ): ---
+        // url: (q) => `https://www.omdbapi.com/?apikey=YOUR_KEY&s=${encodeURIComponent(q)}`
+      };
+
+      // ============== УТИЛІТИ ==============
+      const $ = (sel, root = document) => root.querySelector(sel);
+
+      const debounce = (fn, ms = 400) => {
+        let t;
+        return (...args) => {
+          clearTimeout(t);
+          t = setTimeout(() => fn(...args), ms);
+        };
+      };
+
+      function stripHtml(html) {
+        const tmp = document.createElement("div");
+        tmp.innerHTML = html || "";
+        return tmp.textContent || tmp.innerText || "";
+      }
+
+      function formatRuntime(min) {
+        if (!min && min !== 0) return "";
+        const h = Math.floor(min / 60),
+          m = min % 60;
+        return h ? `${h} год ${m ? m + " хв" : ""}` : `${m} хв`;
+      }
+
+      // ============== ЕЛЕМЕНТИ ==============
+      const input = $("#query");
+      const results = $("#results");
+      const status = $("#status");
+      const feedback = $("#feedback");
+      const errorBox = $("#errorBox");
+      const clearBtn = $("#clearBtn");
+
+      let controller = null; // для скасування попередніх запитів
+
+      function setBusy(busy) {
+        results.setAttribute("aria-busy", busy ? "true" : "false");
+        status.innerHTML = busy
+          ? `<div class="loader" aria-hidden="true"></div> <span>Завантаження…</span>`
+          : "";
+      }
+
+      function showEmpty() {
+        feedback.hidden = false;
+        errorBox.hidden = true;
+        results.innerHTML = "";
+      }
+
+      function showError(msg) {
+        errorBox.hidden = false;
+        errorBox.textContent = msg;
+        status.textContent = "";
+      }
+
+      function clearError() {
+        errorBox.hidden = true;
+        errorBox.textContent = "";
+      }
+
+      function renderItems(items) {
+        results.innerHTML = items
+          .map((item) => {
+            // Для TVMaze структура: { score, show: { name, image, premiered, type, genres, rating, summary, officialSite, url, runtime } }
+            const s = item.show || {};
+            const title = s.name || "Без назви";
+            const year = s.premiered
+              ? new Date(s.premiered).getFullYear()
+              : "—";
+            const type = s.type || "Show";
+            const genres = (s.genres || []).slice(0, 3).join(" • ");
+            const rating =
+              s.rating && s.rating.average ? `★ ${s.rating.average}` : "";
+            const runtime = formatRuntime(s.averageRuntime || s.runtime);
+            const descr = stripHtml(s.summary).trim();
+            const poster =
+              (s.image && (s.image.medium || s.image.original)) || "";
+            const site = s.officialSite || s.url || null;
+
+            return `
+          <article class="card" tabindex="0" aria-label="${title}">
+            <div class="poster">
+              ${
+                poster
+                  ? `<img src="${poster}" alt="Постер: ${title}">`
+                  : `<div class="ph">Немає постера</div>`
+              }
+            </div>
+            <div class="content">
+              <span class="badge" title="Тип контенту">${type}${
+              rating ? ` · ${rating}` : ""
+            }</span>
+              <h3 class="name">${title}</h3>
+              <div class="meta">${year} · ${genres || "жанри невідомі"}${
+              runtime ? ` · ${runtime}` : ""
+            }</div>
+              <p class="desc">${descr || "Опис відсутній."}</p>
+              <div class="actions">
+                ${
+                  site
+                    ? `<a class="btn link" href="${site}" target="_blank" rel="noopener">Детальніше</a>`
+                    : ""
+                }
+                <button class="btn" data-save='${encodeURIComponent(
+                  JSON.stringify({ title, year, type })
+                )}'>Зберегти</button>
+              </div>
+            </div>
+          </article>`;
+          })
+          .join("");
+
+        // кнопки "Зберегти" для демонстрації подій у UI
+        results.querySelectorAll("button[data-save]").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            try {
+              const data = JSON.parse(
+                decodeURIComponent(e.currentTarget.getAttribute("data-save"))
+              );
+              alert(`Збережено: ${data.title} (${data.year})`);
+            } catch {
+              /* ignore */
+            }
+          });
+        });
+      }
+
+      const performSearch = debounce(async (q) => {
+        if (!q || q.trim().length < 2) {
+          setBusy(false);
+          clearError();
+          showEmpty();
+          return;
+        }
+
+        if (controller) controller.abort();
+        controller = new AbortController();
+
+        setBusy(true);
+        clearError();
+        feedback.hidden = true;
+
+        try {
+          const res = await fetch(API.url(q), {
+            signal: controller.signal,
+            headers: { Accept: "application/json" },
+          });
+
+          if (!res.ok) {
+            if (res.status === 429)
+              throw new Error("Забагато запитів. Спробуйте пізніше.");
+            throw new Error(`Помилка сервера: ${res.status} ${res.statusText}`);
+          }
+
+          const data = await res.json();
+
+          if (!Array.isArray(data)) {
+            throw new Error("Невірний формат відповіді API.");
+          }
+
+          if (data.length === 0) {
+            results.innerHTML = "";
+            status.innerHTML =
+              '<span class="dot"></span> Нічого не знайдено. Спробуйте інший запит.';
+            return;
+          }
+
+          renderItems(data);
+          status.innerHTML = `<span class="dot" style="background: var(--accent)"></span> Знайдено: ${data.length}`;
+        } catch (err) {
+          if (err.name === "AbortError") return; // користувач продовжив вводити — це очікувано
+          showError(err.message || "Сталася невідома помилка.");
+          results.innerHTML = "";
+        } finally {
+          setBusy(false);
+        }
+      }, 400);
+
+      input.addEventListener("input", (e) => performSearch(e.target.value));
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          input.value = "";
+          performSearch("");
+        }
+      });
+      clearBtn.addEventListener("click", () => {
+        input.value = "";
+        input.focus();
+        performSearch("");
+      });
+
+      showEmpty();
+    </script>
+  </body>
+</html>
